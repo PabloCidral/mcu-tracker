@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCU Tracker — Pablo & Nick</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho e Barras de Progresso -->
+    <header class="hero-header">
+      <div class="header-top">
+        <div>
+          <span class="badge-marvel">MARVEL CINEMATIC UNIVERSE</span>
+          <h1>MCU Tracker <span class="highlight">Pablo & Nick</span></h1>
+          <p class="subtitle">Ordem Cronológica Oficial • Sincronização em Tempo Real</p>
+        </div>
+
+        <div class="header-actions">
+          <div id="sync-status" class="sync-badge offline">
+            <span class="dot"></span>
+            <span id="sync-text">Modo Local</span>
+          </div>
+          <button id="btn-open-firebase" class="btn btn-secondary">
+            ☁️ Configurar Nuvem
+          </button>
+          <button id="btn-open-add" class="btn btn-primary">
+            + Adicionar Título
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards de Progresso -->
+      <div class="stats-grid">
+        <div class="stat-card pablo-card">
+          <div class="stat-header">
+            <span class="stat-title">🔵 Pablo Marvetico</span>
+            <span class="stat-numbers" id="pablo-count">0/93 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill pablo-fill" id="pablo-bar" style="width: 0%"></div>
+          </div>
+          <div class="stat-footer">
+            <span>Média das notas:</span>
+            <strong id="pablo-avg">—</strong>
+          </div>
+        </div>
+
+        <div class="stat-card nick-card">
+          <div class="stat-header">
+            <span class="stat-title">🟣 Nick Piolhenta</span>
+            <span class="stat-numbers" id="nick-count">0/93 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill nick-fill" id="nick-bar" style="width: 0%"></div>
+          </div>
+          <div class="stat-footer">
+            <span>Média das notas:</span>
+            <strong id="nick-avg">—</strong>
+          </div>
+        </div>
+
+        <div class="stat-card together-card">
+          <div class="stat-header">
+            <span class="stat-title">❤️ Vistos Pelos Dois</span>
+            <span class="stat-numbers" id="together-count">0/93 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill together-fill" id="together-bar" style="width: 0%"></div>
+          </div>
+          <div class="stat-footer">
+            <span>Faltam ver juntos:</span>
+            <strong id="pending-together-count">93</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra de Busca e Filtros -->
+    <section class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Buscar filme, série ou número (ex: Ultimato, Loki, 54)..." />
+      </div>
+
+      <div class="filter-pills" id="filter-pills">
+        <button class="pill active" data-filter="all">Todos</button>
+        <button class="pill" data-filter="together">Verem Juntos</button>
+        <button class="pill" data-filter="only-one">Somente 1 Ver</button>
+        <button class="pill" data-filter="done">Concluídos (Ok)</button>
+        <button class="pill" data-filter="pablo-pending">Falta p/ Pablo</button>
+        <button class="pill" data-filter="nick-pending">Falta p/ Nick</button>
+      </div>
+    </section>
+
+    <!-- Lista de Títulos -->
+    <main id="mcu-list" class="mcu-list"></main>
+  </div>
+
+  <!-- Modal: Configurar Firebase -->
+  <div id="modal-firebase" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>☁️ Sincronização em Nuvem (Firebase)</h2>
+        <button class="btn-close" data-close="modal-firebase">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Cole abaixo o objeto <code>firebaseConfig</code> do seu projeto Firebase para sincronizar tudo em tempo real entre vocês dois:
+      </p>
+      <textarea id="firebase-config-input" rows="8" placeholder='{
+  apiKey: "AIzaSy...",
+  authDomain: "mcu-tracker.firebaseapp.com",
+  projectId: "mcu-tracker",
+  storageBucket: "mcu-tracker.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcdef"
+}'></textarea>
+      <div class="modal-actions">
+        <button id="btn-disconnect-firebase" class="btn btn-danger-outline">Desconectar Nuvem</button>
+        <button id="btn-save-firebase" class="btn btn-primary">Conectar e Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar Novo Título -->
+  <div id="modal-add" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>+ Adicionar Novo Título ao MCU</h2>
+        <button class="btn-close" data-close="modal-add">&times;</button>
+      </div>
+      <form id="form-add-item">
+        <label class="form-label">Nome do Filme ou Série</label>
+        <input type="text" id="new-item-title" class="form-input" placeholder="Ex: Vingadores: Guerras Secretas" required />
+
+        <label class="form-label">Tipo</label>
+        <select id="new-item-type" class="form-input">
+          <option value="filme">Filme</option>
+          <option value="serie">Série</option>
+          <option value="especial">Especial / Curta</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modal-add">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar à Lista</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat) + Script Principal -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
