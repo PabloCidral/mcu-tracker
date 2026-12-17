@@ -2,17 +2,14 @@
 // OPCIONAL: Cole seu firebaseConfig aqui dentro para já abrir conectado
 // sem precisar configurar pelo botão no navegador:
 // ============================================================================
-const DEFAULT_FIREBASE_CONFIG = null;
-/* Exemplo de como preencher acima se quiser fixar no código:
 const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "SUA_API_KEY",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  projectId: "SEU_PROJETO",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "000000000",
-  appId: "1:000000000:web:000000"
+  apiKey: "AIzaSyA2zcQp_RL3XduZSvhRgCGcbHsiRMShohs",
+  authDomain: "mcu-tracker-10653.firebaseapp.com",
+  projectId: "mcu-tracker-10653",
+  storageBucket: "mcu-tracker-10653.firebasestorage.app",
+  messagingSenderId: "85938750047",
+  appId: "1:85938750047:web:29f62616ece33dfa7d51ea"
 };
-*/
 
 // ============================================================================
 // LISTA CRONOLÓGICA INICIAL DO MCU (93 TÍTULOS)
